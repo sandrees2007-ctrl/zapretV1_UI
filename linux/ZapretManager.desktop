@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=ZapretManager
+Comment=Управление обходом блокировок (DNS-over-HTTPS, hosts)
+Exec=python3 /home/hantox/Projects/zapretV1_UI/linux/zapret_manager.py
+Icon=network-wired
+Terminal=false
+Type=Application
+Categories=Network;System;
+StartupNotify=true
+Keywords=dns;doh;zapret;bypass;proxy;
