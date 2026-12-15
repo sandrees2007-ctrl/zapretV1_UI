@@ -121,3 +121,4 @@ python3 zapret_manager.py
 - **Технология**: Python 3 + tkinter (GUI)
 - **Без зависимостей**: стандартная библиотека + tkinter
 - **Взаимодействие**: subprocess для systemctl, curl, ping, resolvectl
+# zapretV1_UI
