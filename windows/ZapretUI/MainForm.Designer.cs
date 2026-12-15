@@ -5,35 +5,30 @@ namespace ZapretUI;
 partial class MainForm
 {
     private System.ComponentModel.IContainer components = null;
-
-    // --- Control declarations (shared between both .cs files) ---
-    protected TextBox txtOutput;
-    protected ListView lvStrategies;
-    protected CheckedListBox lstServices;
-    protected Button btnAutoSelect;
-    protected Button btnRunStrategy;
-    protected Button btnInstallService;
-    protected Button btnRemoveService;
-    protected Button btnDiagnostics;
-    protected Button btnUpdateHosts;
-    protected Button btnUpdateIpset;
-    protected Button btnCancelTest;
-    protected Button btnClearOutput;
-    protected Label lblServiceStatus;
-    protected Label lblTitle;
-    protected ProgressBar progressBar1;
-    protected CheckBox chkAutoStart;
-    protected Button btnSelectAll;
-    protected Button btnClearSelection;
-    protected Button btnOpenInExplorer;
-    protected SplitContainer splitContainer1;
-    protected Panel panelButtons;
-    protected Panel pnlBottom;
-    protected TableLayoutPanel tableLayoutPanel1;
+    private TextBox txtOutput;
+    private ListView lvStrategies;
+    private CheckedListBox lstServices;
+    private ModernButton btnAutoSelect;
+    private ModernButton btnRunStrategy;
+    private ModernButton btnInstallService;
+    private ModernButton btnRemoveService;
+    private ModernButton btnDiagnostics;
+    private ModernButton btnUpdateHosts;
+    private ModernButton btnUpdateIpset;
+    private ModernButton btnCancelTest;
+    private ModernButton btnClearOutput;
+    private Label lblServiceStatus;
+    private Label lblTitle;
+    private ProgressBar progressBar1;
+    private CheckBox chkAutoStart;
+    private ModernButton btnSelectAll;
+    private ModernButton btnClearSelection;
+    private ModernButton btnOpenInExplorer;
+    private TableLayoutPanel panelButtons;
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && (components != null)) components.Dispose();
+        if (disposing && components != null) components.Dispose();
         base.Dispose(disposing);
     }
 
@@ -41,351 +36,368 @@ partial class MainForm
     {
         SuspendLayout();
 
-        // ========================================
-        // Controls instantiation
-        // ========================================
-        txtOutput = new TextBox();
-        lvStrategies = new ListView();
-        lstServices = new CheckedListBox();
-        btnAutoSelect = new Button();
-        btnRunStrategy = new Button();
-        btnInstallService = new Button();
-        btnRemoveService = new Button();
-        btnDiagnostics = new Button();
-        btnUpdateHosts = new Button();
-        btnUpdateIpset = new Button();
-        btnCancelTest = new Button();
-        btnClearOutput = new Button();
-        lblServiceStatus = new Label();
-        lblTitle = new Label();
-        progressBar1 = new ProgressBar();
-        chkAutoStart = new CheckBox();
-        btnSelectAll = new Button();
-        btnClearSelection = new Button();
-        btnOpenInExplorer = new Button();
-        splitContainer1 = new SplitContainer();
-        panelButtons = new Panel();
-        pnlBottom = new Panel();
-
-        // ========================================
-        // Main form
-        // ========================================
-        Text = "ZapretManager — Обход блокировок";
+        Text = "ZapretManager для Windows";
         StartPosition = FormStartPosition.CenterScreen;
-        MinimumSize = new Size(900, 600);
-        Size = new Size(1100, 750);
+        MinimumSize = new Size(1080, 760);
+        ClientSize = new Size(1240, 840);
+        BackColor = UiTheme.Background;
+        ForeColor = UiTheme.Text;
+        Font = UiTheme.Font(9f);
+        AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
         Shown += MainForm_Shown;
 
-        // ========================================
-        // Title bar
-        // ========================================
-        lblTitle = new Label
+        var rootLayout = new TableLayoutPanel
         {
-            Text = "ZAPRET MANAGER v1.0",
-            Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-            Location = new Point(12, 8),
+            Dock = DockStyle.Fill,
+            BackColor = UiTheme.Background,
+            Padding = new Padding(24),
+            ColumnCount = 1,
+            RowCount = 4
+        };
+        rootLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 64));
+        rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 112));
+        rootLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        rootLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 190));
+
+        var header = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            ColumnCount = 3,
+            BackColor = UiTheme.Background,
+            Margin = Padding.Empty
+        };
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 56));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+        var logo = new Label
+        {
+            Text = "Z",
+            Font = UiTheme.Font(18f, FontStyle.Bold),
+            ForeColor = Color.White,
+            BackColor = UiTheme.Accent,
+            TextAlign = ContentAlignment.MiddleCenter,
+            Size = new Size(44, 44),
+            Anchor = AnchorStyles.Left,
+            Margin = Padding.Empty
+        };
+        header.Controls.Add(logo, 0, 0);
+
+        var brand = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = UiTheme.Background,
+            Margin = Padding.Empty,
+            Padding = new Padding(0, 2, 0, 0)
+        };
+        lblTitle = UiTheme.Label("ZapretManager", 18f, UiTheme.Text, FontStyle.Bold);
+        brand.Controls.Add(lblTitle);
+        brand.Controls.Add(UiTheme.Label("Управление подключением без лишней сложности", 9f, UiTheme.Muted));
+        header.Controls.Add(brand, 1, 0);
+
+        var headerStatus = new FlowLayoutPanel
+        {
             AutoSize = true,
-            ForeColor = Color.FromArgb(0, 120, 215)
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.LeftToRight,
+            BackColor = UiTheme.Background,
+            Margin = Padding.Empty,
+            Padding = new Padding(0, 12, 0, 0)
         };
+        lblServiceStatus = UiTheme.Label("Проверка состояния…", 9.5f, UiTheme.Muted, FontStyle.Bold);
+        lblServiceStatus.Margin = new Padding(0, 0, 18, 0);
+        headerStatus.Controls.Add(lblServiceStatus);
+        headerStatus.Controls.Add(UiTheme.Label("WINDOWS  ·  v1.0", 8.5f, UiTheme.Muted));
+        header.Controls.Add(headerStatus, 2, 0);
+        rootLayout.Controls.Add(header, 0, 0);
 
-        lblServiceStatus = new Label
+        var hero = new CardPanel { Dock = DockStyle.Fill };
+        var heroContent = new TableLayoutPanel
         {
-            Text = "● zapret — НЕ АКТИВНА",
-            Font = new Font("Segoe UI", 9f, FontStyle.Regular),
-            Location = new Point(lblTitle.Right + 10, 14),
-            ForeColor = Color.Gray,
-            AutoSize = true
+            Dock = DockStyle.Fill,
+            BackColor = UiTheme.Card,
+            ColumnCount = 2
         };
+        heroContent.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        heroContent.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 282));
 
-        chkAutoStart = new CheckBox
+        var heroText = new FlowLayoutPanel
         {
-            Text = "Автозапуск при включении ПК",
-            Font = new Font("Segoe UI", 9f),
-            Location = new Point(lblTitle.Right + 10, 36),
-            AutoSize = true,
-            Checked = false
+            Dock = DockStyle.Fill,
+            FlowDirection = FlowDirection.TopDown,
+            WrapContents = false,
+            BackColor = UiTheme.Card,
+            Padding = new Padding(0, 5, 16, 0),
+            Margin = Padding.Empty
         };
-        chkAutoStart.CheckedChanged += (s, ev) => ToggleAutoStart();
+        heroText.Controls.Add(UiTheme.Label("Найдите рабочую стратегию за один запуск", 14f, UiTheme.Text, FontStyle.Bold));
+        var heroDescription = UiTheme.Label(
+            "Проверим выбранные сервисы, покажем результат и поможем запустить подходящую конфигурацию.",
+            9f, UiTheme.Muted);
+        heroDescription.Margin = new Padding(0, 7, 0, 0);
+        heroText.Controls.Add(heroDescription);
+        heroContent.Controls.Add(heroText, 0, 0);
 
-        // ========================================
-        // Left: Services Selection
-        // ========================================
-        var lblServicesHeader = new Label
+        var testActions = new Panel { Dock = DockStyle.Fill, BackColor = UiTheme.Card, Margin = Padding.Empty };
+        btnAutoSelect = CreateButton("Подобрать стратегию", ButtonVariant.Primary);
+        btnAutoSelect.Dock = DockStyle.Fill;
+        btnAutoSelect.Margin = Padding.Empty;
+        btnAutoSelect.Click += BtnAutoSelect_Click;
+        btnCancelTest = CreateButton("Остановить проверку", ButtonVariant.Danger);
+        btnCancelTest.Dock = DockStyle.Fill;
+        btnCancelTest.Margin = Padding.Empty;
+        btnCancelTest.Visible = false;
+        btnCancelTest.Click += BtnCancelTest_Click;
+        testActions.Controls.Add(btnAutoSelect);
+        testActions.Controls.Add(btnCancelTest);
+        heroContent.Controls.Add(testActions, 1, 0);
+
+        progressBar1 = new ProgressBar
         {
-            Text = "🔓 Разблокировать сервисы:",
-            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-            Location = new Point(8, 4),
-            AutoSize = true
+            Dock = DockStyle.Bottom,
+            Height = 4,
+            Style = ProgressBarStyle.Continuous,
+            BackColor = UiTheme.Input,
+            ForeColor = UiTheme.Accent,
+            Margin = Padding.Empty
         };
+        hero.Controls.Add(heroContent);
+        hero.Controls.Add(progressBar1);
+        rootLayout.Controls.Add(hero, 0, 1);
+
+        var mainLayout = new TableLayoutPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = UiTheme.Background,
+            ColumnCount = 3,
+            Margin = new Padding(0, 12, 0, 12)
+        };
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 47));
+        mainLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+
+        var servicesCard = new CardPanel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 10, 0) };
+        var servicesLayout = CreateCardLayout(4);
+        servicesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        servicesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        servicesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        servicesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
+        servicesLayout.Controls.Add(UiTheme.Label("Сервисы", 12f, UiTheme.Text, FontStyle.Bold), 0, 0);
+        servicesLayout.Controls.Add(UiTheme.Label("Что проверяем при подборе", 8.5f, UiTheme.Muted), 0, 1);
 
         lstServices = new CheckedListBox
         {
-            Font = new Font("Consolas", 9f),
-            Location = new Point(8, 26),
-            Size = new Size(200, 180),
-            IntegralHeight = true,
-            CheckOnClick = true
+            Dock = DockStyle.Fill,
+            Font = UiTheme.Font(9.5f),
+            BackColor = UiTheme.Card,
+            ForeColor = UiTheme.Text,
+            BorderStyle = System.Windows.Forms.BorderStyle.None,
+            IntegralHeight = false,
+            CheckOnClick = true,
+            Margin = new Padding(0, 6, 0, 10)
         };
+        foreach (var service in _services) lstServices.Items.Add(service.Name, true);
+        UiTheme.EnableDoubleBuffering(lstServices);
+        servicesLayout.Controls.Add(lstServices, 0, 2);
 
-        for (int i = 0; i < _services.Length; i++)
+        var selectionButtons = new TableLayoutPanel
         {
-            lstServices.Items.Add($"{_services[i].Icon}  {_services[i].Domain}", true);
-        }
-
-        btnSelectAll = new Button
-        {
-            Text = "Выбрать все",
-            Font = new Font("Segoe UI", 8f),
-            Location = new Point(8, 212),
-            Size = new Size(95, 26),
-            TextAlign = ContentAlignment.MiddleCenter
+            Dock = DockStyle.Fill,
+            ColumnCount = 2,
+            BackColor = UiTheme.Card,
+            Margin = Padding.Empty
         };
-        btnSelectAll.Click += (s, ev) => _SelectAllServices();
+        selectionButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        selectionButtons.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+        btnSelectAll = CreateButton("Выбрать все", ButtonVariant.Ghost);
+        btnSelectAll.Dock = DockStyle.Fill;
+        btnSelectAll.Height = 32;
+        btnSelectAll.Margin = new Padding(0, 0, 4, 0);
+        btnSelectAll.Click += (s, e) => SelectAllServices();
+        btnClearSelection = CreateButton("Сбросить", ButtonVariant.Ghost);
+        btnClearSelection.Dock = DockStyle.Fill;
+        btnClearSelection.Height = 32;
+        btnClearSelection.Margin = new Padding(4, 0, 0, 0);
+        btnClearSelection.Click += (s, e) => ClearServices();
+        selectionButtons.Controls.Add(btnSelectAll, 0, 0);
+        selectionButtons.Controls.Add(btnClearSelection, 1, 0);
+        servicesLayout.Controls.Add(selectionButtons, 0, 3);
+        servicesCard.Controls.Add(servicesLayout);
+        mainLayout.Controls.Add(servicesCard, 0, 0);
 
-        btnClearSelection = new Button
-        {
-            Text = "Очистить",
-            Font = new Font("Segoe UI", 8f),
-            Location = new Point(107, 212),
-            Size = new Size(95, 26),
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-        btnClearSelection.Click += (s, ev) => _ClearServices();
-
-        // ========================================
-        // Center: Strategy List
-        // ========================================
-        var lblStrategyHeader = new Label
-        {
-            Text = "⚡ Стратегии:",
-            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-            Location = new Point(216, 4),
-            AutoSize = true
-        };
+        var strategiesCard = new CardPanel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 10, 0) };
+        var strategiesLayout = CreateCardLayout(4);
+        strategiesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        strategiesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        strategiesLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        strategiesLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38));
+        strategiesLayout.Controls.Add(UiTheme.Label("Стратегии подключения", 12f, UiTheme.Text, FontStyle.Bold), 0, 0);
+        strategiesLayout.Controls.Add(UiTheme.Label("Выберите строку для запуска или установки", 8.5f, UiTheme.Muted), 0, 1);
 
         lvStrategies = new ListView
         {
-            Location = new Point(216, 26),
-            Size = new Size(360, 240),
-            View = View.List,
+            Dock = DockStyle.Fill,
+            Font = UiTheme.Font(9f),
+            BackColor = UiTheme.Input,
+            ForeColor = UiTheme.Text,
+            BorderStyle = System.Windows.Forms.BorderStyle.None,
+            View = System.Windows.Forms.View.Details,
             FullRowSelect = true,
-            HeaderStyle = ColumnHeaderStyle.None,
+            HeaderStyle = ColumnHeaderStyle.Nonclickable,
             HideSelection = false,
-            MultiSelect = true,
-            CheckBoxes = true,
-            Sorting = SortOrder.Ascending
+            MultiSelect = false,
+            CheckBoxes = false,
+            Sorting = SortOrder.None,
+            Margin = new Padding(0, 6, 0, 10)
         };
-        lvStrategies.Columns.Add("Стратегия", 260);
-        lvStrategies.Columns.Add("Категория", 80);
-        lvStrategies.Columns.Add("Результат", 40);
-        lvStrategies.MouseClick += LvStrategies_MouseClick;
+        lvStrategies.Columns.Add("Стратегия", 220);
+        lvStrategies.Columns.Add("Тип", 120);
+        lvStrategies.Columns.Add("Тест", 90);
+        UiTheme.EnableDoubleBuffering(lvStrategies);
+        strategiesLayout.Controls.Add(lvStrategies, 0, 2);
 
-        // ========================================
-        // Right: Buttons Panel
-        // ========================================
-        panelButtons = new Panel
-        {
-            Location = new Point(584, 4),
-            Size = new Size(260, 300),
-            BackColor = Color.FromArgb(245, 247, 250)
-        };
-
-        btnAutoSelect = new Button
-        {
-            Text = "🔍 Авто-поиск лучшей стратегии",
-            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
-            Location = new Point(6, 4),
-            Size = new Size(248, 44),
-            BackColor = Color.FromArgb(0, 120, 215),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            FlatAppearance = { BorderColor = Color.FromArgb(0, 100, 200) }
-        };
-        btnAutoSelect.FlatAppearance.BorderSize = 0;
-        btnAutoSelect.Click += BtnAutoSelect_Click;
-
-        btnCancelTest = new Button
-        {
-            Text = "⏹ Остановить тест",
-            Font = new Font("Segoe UI", 9f),
-            Location = new Point(6, 52),
-            Size = new Size(248, 32),
-            BackColor = Color.FromArgb(200, 50, 50),
-            ForeColor = Color.White,
-            FlatStyle = FlatStyle.Flat,
-            Visible = false
-        };
-        btnCancelTest.FlatAppearance.BorderSize = 0;
-        btnCancelTest.Click += BtnCancelTest_Click;
-
-        var sep1 = new Label { Text = "─── ЗАПУСК ───", Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-                               Location = new Point(6, 90), AutoSize = true, ForeColor = Color.DarkSlateGray };
-
-        btnRunStrategy = new Button
-        {
-            Text = "▶ Запустить выбранную стратегию",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(6, 110),
-            Size = new Size(248, 30),
-            FlatStyle = FlatStyle.Flat
-        };
-        btnRunStrategy.FlatAppearance.BorderSize = 0;
-        btnRunStrategy.Click += BtnRunStrategy_Click;
-
-        btnInstallService = new Button
-        {
-            Text = "💾 Установить на автозапуск",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(6, 146),
-            Size = new Size(248, 30),
-            FlatStyle = FlatStyle.Flat
-        };
-        btnInstallService.FlatAppearance.BorderSize = 0;
-        btnInstallService.Click += BtnInstallService_Click;
-
-        btnRemoveService = new Button
-        {
-            Text = "🗑 Удалить службу zapret",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(6, 182),
-            Size = new Size(248, 30),
-            BackColor = Color.LightYellow,
-            FlatStyle = FlatStyle.Flat,
-            ForeColor = Color.DarkOrange
-        };
-        btnRemoveService.FlatAppearance.BorderSize = 0;
-        btnRemoveService.Click += BtnRemoveService_Click;
-
-        var sep2 = new Label { Text = "─── ОБНОВЛЕНИЕ ───", Font = new Font("Segoe UI", 8f, FontStyle.Bold),
-                               Location = new Point(6, 220), AutoSize = true, ForeColor = Color.DarkSlateGray };
-
-        btnUpdateIpset = new Button
-        {
-            Text = "📋 Обновить IPSet список",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(6, 240),
-            Size = new Size(248, 30),
-            FlatStyle = FlatStyle.Flat
-        };
-        btnUpdateIpset.FlatAppearance.BorderSize = 0;
-        btnUpdateIpset.Click += BtnUpdateIpset_Click;
-
-        btnUpdateHosts = new Button
-        {
-            Text = "📄 Обновить hosts файл",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(6, 276),
-            Size = new Size(248, 30),
-            FlatStyle = FlatStyle.Flat
-        };
-        btnUpdateHosts.FlatAppearance.BorderSize = 0;
-        btnUpdateHosts.Click += BtnUpdateHosts_Click;
-
-        panelButtons.Controls.AddRange(new Control[]
-        { btnAutoSelect, btnCancelTest, sep1, btnRunStrategy, btnInstallService,
-          btnRemoveService, sep2, btnUpdateIpset, btnUpdateHosts });
-
-        // ========================================
-        // Bottom: Progress & Output
-        // ========================================
-        progressBar1 = new ProgressBar
-        {
-            Location = new Point(8, 284),
-            Size = panelButtons.Width - 12,
-            Style = ProgressBarStyle.Continuous,
-            Margin = new Padding(6, 0, 6, 0)
-        };
-
-        btnClearOutput = new Button
-        {
-            Text = "Очистить",
-            Font = new Font("Segoe UI", 8f),
-            Dock = DockStyle.Right,
-            Size = new Size(70, 26),
-            FlatStyle = FlatStyle.Flat
-        };
-        btnClearOutput.FlatAppearance.BorderSize = 0;
-        btnClearOutput.Click += BtnClearOutput_Click;
-
-        btnOpenInExplorer = new Button
-        {
-            Text = "📂 Открыть папку",
-            Font = new Font("Segoe UI", 8.5f),
-            Location = new Point(8, 244),
-            Size = new Size(200, 30),
-            FlatStyle = FlatStyle.Flat,
-            BackColor = Color.FromArgb(230, 240, 255)
-        };
-        btnOpenInExplorer.FlatAppearance.BorderSize = 0;
+        btnOpenInExplorer = CreateButton("Открыть папку Zapret", ButtonVariant.Ghost);
+        btnOpenInExplorer.Dock = DockStyle.Fill;
+        btnOpenInExplorer.Height = 34;
+        btnOpenInExplorer.Margin = Padding.Empty;
         btnOpenInExplorer.Click += BtnOpenInExplorer_Click;
+        strategiesLayout.Controls.Add(btnOpenInExplorer, 0, 3);
+        strategiesCard.Controls.Add(strategiesLayout);
+        mainLayout.Controls.Add(strategiesCard, 1, 0);
 
-        // ========================================
-        // Layout assembly
-        // ========================================
-        splitContainer1 = new SplitContainer
+        var actionsCard = new CardPanel { Dock = DockStyle.Fill };
+        panelButtons = CreateCardLayout(9);
+        panelButtons.AutoScroll = true;
+        for (var i = 0; i < 9; i++)
+            panelButtons.RowStyles.Add(new RowStyle(SizeType.Absolute, i == 0 ? 34 : 42));
+        panelButtons.Controls.Add(UiTheme.Label("Управление", 12f, UiTheme.Text, FontStyle.Bold), 0, 0);
+
+        btnRunStrategy = CreateButton("Запустить стратегию", ButtonVariant.Primary);
+        btnRunStrategy.Click += BtnRunStrategy_Click;
+        panelButtons.Controls.Add(btnRunStrategy, 0, 1);
+
+        btnInstallService = CreateButton("Установить как службу", ButtonVariant.Secondary);
+        btnInstallService.Click += BtnInstallService_Click;
+        panelButtons.Controls.Add(btnInstallService, 0, 2);
+
+        chkAutoStart = new CheckBox
         {
-            Orientation = Orientation.Horizontal,
+            Text = "Автозапуск при входе в Windows",
+            Font = UiTheme.Font(8.5f),
+            ForeColor = UiTheme.Muted,
+            BackColor = UiTheme.Card,
             Dock = DockStyle.Fill,
-            SplitterDistance = 330
+            Margin = new Padding(2, 5, 0, 0),
+            Checked = false
         };
+        chkAutoStart.CheckedChanged += (s, e) => ToggleAutoStart();
+        panelButtons.Controls.Add(chkAutoStart, 0, 3);
 
-        // Top part: services list | strategy tree | buttons
-        var topPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 40, 0, 0) };
-        topPanel.Controls.Add(lblTitle);
-        topPanel.Controls.Add(lblServiceStatus);
-        topPanel.Controls.Add(chkAutoStart);
+        var maintenanceLabel = UiTheme.Label("ОБСЛУЖИВАНИЕ", 8f, UiTheme.Muted, FontStyle.Bold);
+        maintenanceLabel.Margin = new Padding(0, 9, 0, 0);
+        panelButtons.Controls.Add(maintenanceLabel, 0, 4);
 
-        var centerPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight };
-        centerPanel.Controls.Add(lblServicesHeader);
-        centerPanel.Controls.Add(lstServices);
-        centerPanel.Controls.Add(btnSelectAll);
-        centerPanel.Controls.Add(btnClearSelection);
-        centerPanel.Controls.Add(btnDiagnostics);
-        centerPanel.Controls.Add(btnOpenInExplorer);
-        centerPanel.Controls.Add(lblStrategyHeader);
-        centerPanel.Controls.Add(lvStrategies);
-        centerPanel.Controls.Add(panelButtons);
+        btnDiagnostics = CreateButton("Диагностика системы", ButtonVariant.Secondary);
+        btnDiagnostics.Click += BtnDiagnostics_Click;
+        panelButtons.Controls.Add(btnDiagnostics, 0, 5);
 
-        splitContainer1.Panel1.Controls.Add(topPanel);
-        splitContainer1.Panel1.Controls.Add(centerPanel);
+        btnUpdateIpset = CreateButton("Обновить список IPSet", ButtonVariant.Ghost);
+        btnUpdateIpset.Click += BtnUpdateIpset_Click;
+        panelButtons.Controls.Add(btnUpdateIpset, 0, 6);
 
-        // Bottom part: output log
-        pnlBottom = new Panel
+        btnUpdateHosts = CreateButton("Обновить файл hosts", ButtonVariant.Ghost);
+        btnUpdateHosts.Click += BtnUpdateHosts_Click;
+        panelButtons.Controls.Add(btnUpdateHosts, 0, 7);
+
+        btnRemoveService = CreateButton("Удалить службу Zapret", ButtonVariant.Danger);
+        btnRemoveService.Click += BtnRemoveService_Click;
+        panelButtons.Controls.Add(btnRemoveService, 0, 8);
+        actionsCard.Controls.Add(panelButtons);
+        mainLayout.Controls.Add(actionsCard, 2, 0);
+        rootLayout.Controls.Add(mainLayout, 0, 2);
+
+        var logCard = new CardPanel { Dock = DockStyle.Fill };
+        var logLayout = CreateCardLayout(2);
+        logLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
+        logLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var logHeader = new Panel { Dock = DockStyle.Fill, BackColor = UiTheme.Card, Margin = Padding.Empty };
+        var logTitle = UiTheme.Label("Журнал событий", 10f, UiTheme.Text, FontStyle.Bold);
+        logTitle.Location = new Point(0, 7);
+        logHeader.Controls.Add(logTitle);
+        btnClearOutput = CreateButton("Очистить", ButtonVariant.Ghost);
+        btnClearOutput.Size = new Size(94, 30);
+        btnClearOutput.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+        btnClearOutput.Location = new Point(logHeader.Width - 94, 0);
+        btnClearOutput.Dock = DockStyle.Right;
+        btnClearOutput.Margin = Padding.Empty;
+        btnClearOutput.Click += BtnClearOutput_Click;
+        logHeader.Controls.Add(btnClearOutput);
+        logLayout.Controls.Add(logHeader, 0, 0);
+
+        var textHost = new Panel
         {
             Dock = DockStyle.Fill,
-            BackColor = Color.FromArgb(20, 20, 25)
+            BackColor = UiTheme.Input,
+            Padding = new Padding(12, 8, 12, 8),
+            Margin = Padding.Empty
         };
-
         txtOutput = new TextBox
         {
-            Font = new Font("Consolas", 9f),
+            Font = new Font("Cascadia Mono", 9f, FontStyle.Regular, GraphicsUnit.Point),
             Dock = DockStyle.Fill,
-            BackColor = Color.FromArgb(20, 20, 25),
-            ForeColor = Color.LightGreen,
+            BackColor = UiTheme.Input,
+            ForeColor = UiTheme.Muted,
             ReadOnly = true,
             Multiline = true,
             WordWrap = true,
             ScrollBars = ScrollBars.Vertical,
-            BorderStyle = BorderStyle.None,
-            Padding = new Padding(6)
+            BorderStyle = System.Windows.Forms.BorderStyle.None,
+            Margin = Padding.Empty
         };
+        textHost.Controls.Add(txtOutput);
+        logLayout.Controls.Add(textHost, 0, 1);
+        logCard.Controls.Add(logLayout);
+        rootLayout.Controls.Add(logCard, 0, 3);
 
-        pnlBottom.Controls.Add(txtOutput);
-        pnlBottom.Controls.Add(btnClearOutput);
-        splitContainer1.Panel2.Controls.Add(pnlBottom);
-        splitContainer1.Panel2.Padding = new Padding(6, 0, 0, 0);
-
-        Controls.Add(splitContainer1);
-
+        Controls.Add(rootLayout);
+        UiTheme.EnableDoubleBuffering(rootLayout);
+        UiTheme.EnableDoubleBuffering(mainLayout);
         ResumeLayout(false);
     }
 
-    // ========================================
-    // Layout helpers
-    // ========================================
-    private void _SelectAllServices() =>
-        for (int i = 0; i < lstServices.Items.Count; i++) lstServices.SetItemChecked(i, true);
+    private static TableLayoutPanel CreateCardLayout(int rows) =>
+        new()
+        {
+            Dock = DockStyle.Fill,
+            BackColor = UiTheme.Card,
+            ColumnCount = 1,
+            RowCount = rows,
+            Margin = Padding.Empty
+        };
 
-    private void _ClearServices() =>
-        for (int i = 0; i < lstServices.Items.Count; i++) lstServices.SetItemChecked(i, false);
+    private static ModernButton CreateButton(string text, ButtonVariant variant)
+    {
+        var button = new ModernButton
+        {
+            Text = text,
+            Variant = variant,
+            Dock = DockStyle.Fill,
+            Height = 38,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        return button;
+    }
+
+    private void SelectAllServices()
+    {
+        for (var i = 0; i < lstServices.Items.Count; i++) lstServices.SetItemChecked(i, true);
+    }
+
+    private void ClearServices()
+    {
+        for (var i = 0; i < lstServices.Items.Count; i++) lstServices.SetItemChecked(i, false);
+    }
 }

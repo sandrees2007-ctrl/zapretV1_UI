@@ -14,7 +14,8 @@ import os
 import sys
 import subprocess
 import tkinter as tk
-from tkinter import ttk, messagebox, scrolledtext
+from tkinter import ttk, messagebox
+from tkinter import font as tkfont
 import urllib.request
 import json
 from pathlib import Path
@@ -57,12 +58,21 @@ STRATEGIES_INFO = [
     ("general (EXP)",           "EXPERIMENTAL", "Экспериментальная стратегия"),
 ]
 
-LOGO = """
-╔═══════════════════════════════════════╗
-║       ZAPRET MANAGER — LINUX        ║
-║     Обход блокировок & настройка    ║
-╚═══════════════════════════════════════╝
-"""
+
+COLORS = {
+    "background": "#0A0F1C",
+    "card": "#141C2E",
+    "border": "#28334B",
+    "input": "#0D1423",
+    "text": "#F1F5F9",
+    "muted": "#94A3B8",
+    "accent": "#7C6CFF",
+    "accent_hover": "#8D7EFF",
+    "secondary": "#2A3650",
+    "secondary_hover": "#364462",
+    "success": "#34D399",
+    "danger": "#F87171",
+}
 
 
 # ============================================================
@@ -72,10 +82,10 @@ LOGO = """
 class ZapretManagerApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("ZapretManager — Linux")
-        self.root.geometry("1000x680")
-        self.root.minsize(850, 580)
-        self.root.configure(bg="#f0f2f5")
+        self.root.title("ZapretManager для Linux")
+        self.root.geometry("1200x820")
+        self.root.minsize(1040, 720)
+        self.root.configure(bg=COLORS["background"])
 
         # Paths
         self.zapret_dir = self._find_zapret_dir()
@@ -90,146 +100,286 @@ class ZapretManagerApp:
     # --------------------------------------------------------
 
     def _build_ui(self):
-        """Создаёт весь интерфейс приложения."""
         style = ttk.Style()
-        style.theme_use('clam')
-        style.configure('Title.TLabel', font=('Segoe UI', 18, 'bold'), foreground='#0078d7')
-        style.configure('Header.TLabel', font=('Segoe UI', 11, 'bold'), foreground='#333')
-        style.configure('Status.TLabel', font=('Segoe UI', 9), foreground='#888')
-        style.configure('Green.TButton', background='#28a745', foreground='white')
-        style.configure('Blue.TButton', background='#0078d7', foreground='white')
-        style.configure('Orange.TButton', background='#fd7e14', foreground='white')
-        style.configure('Red.TButton', background='#dc3545', foreground='white')
-        style.configure('Card.TFrame', background='white', relief='solid', borderwidth=1)
-
-        # --- Title bar ---
-        title_bar = ttk.Frame(self.root, padding=(15, 10))
-        title_bar.pack(fill='x')
-
-        ttk.Label(title_bar, text="ZAPRET MANAGER — LINUX", style='Title.TLabel').pack(side='left')
-        self.lbl_status = ttk.Label(title_bar, text="Проверка...", style='Status.TLabel')
-        self.lbl_status.pack(side='right')
-
-        # --- Main content (grid) ---
-        main_pane = ttk.PanedWindow(self.root, orient='vertical')
-        main_pane.pack(fill='both', expand=True, padx=10, pady=5)
-
-        # Top section (services + strategies + tools)
-        top_frame = ttk.Frame(main_pane)
-        main_pane.add(top_frame, weight=2)
-
-        # Grid layout for top
-        top_frame.columnconfigure(0, minsize=220)
-        top_frame.columnconfigure(1, minsize=380, weight=1)
-        top_frame.columnconfigure(2, minsize=280)
-        top_frame.rowconfigure(0, weight=1)
-
-        # --- Left: Services + Settings ---
-        left_card = ttk.LabelFrame(top_frame, text="  🔓 Разблокировать сервисы  ", padding=10)
-        left_card.grid(row=0, column=0, sticky='nsew', padx=(0, 5), pady=5)
-
-        self.service_vars = []
-        for i, (_, domain, icon) in enumerate(SERVICES):
-            var = tk.BooleanVar(value=True)
-            self.service_vars.append(var)
-            chk = ttk.Checkbutton(left_card, text=f"{icon}  {domain}", variable=var)
-            chk.pack(anchor='w', pady=1)
-            chk.config(style='Flat.TCheckbutton')
-
+        style.theme_use("clam")
         self.style = style
 
-        btn_frame = ttk.Frame(left_card)
-        btn_frame.pack(fill='x', pady=(10, 0))
-        ttk.Button(btn_frame, text="Выбрать все", command=self._select_all_services).pack(side='left', fill='x', expand=True, padx=(0, 3))
-        ttk.Button(btn_frame, text="Очистить", command=self._clear_services).pack(side='left', fill='x', expand=True)
+        available_fonts = set(tkfont.families())
+        font_family = next(
+            (name for name in ("Noto Sans", "Segoe UI", "Ubuntu", "Liberation Sans")
+             if name in available_fonts),
+            tkfont.nametofont("TkDefaultFont").actual("family"),
+        )
+        mono_family = next(
+            (name for name in ("Noto Sans Mono", "Cascadia Mono", "JetBrains Mono", "Liberation Mono")
+             if name in available_fonts),
+            tkfont.nametofont("TkFixedFont").actual("family"),
+        )
+        base_font = (font_family, 10)
+        style.configure("App.TFrame", background=COLORS["background"])
+        style.configure("Card.TFrame", background=COLORS["card"], relief="flat", borderwidth=0)
+        style.configure("App.TLabel", background=COLORS["background"], foreground=COLORS["text"], font=base_font)
+        style.configure("Card.TLabel", background=COLORS["card"], foreground=COLORS["text"], font=base_font)
+        style.configure("Title.TLabel", background=COLORS["background"], foreground=COLORS["text"],
+                        font=(font_family, 20, "bold"))
+        style.configure("Subtitle.TLabel", background=COLORS["background"], foreground=COLORS["muted"],
+                        font=(font_family, 9))
+        style.configure("HeroTitle.TLabel", background=COLORS["card"], foreground=COLORS["text"],
+                        font=(font_family, 14, "bold"))
+        style.configure("Section.TLabel", background=COLORS["card"], foreground=COLORS["text"],
+                        font=(font_family, 12, "bold"))
+        style.configure("Muted.TLabel", background=COLORS["card"], foreground=COLORS["muted"],
+                        font=(font_family, 9))
+        style.configure("Status.TLabel", background=COLORS["background"], foreground=COLORS["muted"],
+                        font=(font_family, 10, "bold"))
 
-        # DOH Provider selector
-        ttk.Separator(left_card, orient='horizontal').pack(fill='x', pady=8)
-        ttk.Label(left_card, text="DNS-over-HTTPS:", font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        self.doh_var = tk.StringVar(value=list(DOH_PROVIDERS.values())[0])
-        doh_combo = ttk.Combobox(left_card, textvariable=self.doh_var, state='readonly', width=28, font=('Segoe UI', 8))
-        doh_combo['values'] = list(DOH_PROVIDERS.keys())
-        doh_combo.pack(fill='x', pady=5)
-        ttk.Button(left_card, text="Настроить DoH", command=self._setup_doh).pack(fill='x', pady=2)
+        button_font = (font_family, 9, "bold")
+        style.configure("Primary.TButton", background=COLORS["accent"], foreground="#FFFFFF",
+                        borderwidth=0, focusthickness=2, focuscolor=COLORS["accent"],
+                        padding=(14, 11), font=button_font)
+        style.map("Primary.TButton",
+                  background=[("pressed", COLORS["accent"]), ("active", COLORS["accent_hover"]),
+                              ("disabled", COLORS["secondary"])],
+                  foreground=[("disabled", COLORS["muted"])])
+        style.configure("Secondary.TButton", background=COLORS["secondary"], foreground=COLORS["text"],
+                        borderwidth=0, focusthickness=1, focuscolor=COLORS["accent"],
+                        padding=(12, 10), font=button_font)
+        style.map("Secondary.TButton",
+                  background=[("pressed", COLORS["secondary"]), ("active", COLORS["secondary_hover"]),
+                              ("disabled", COLORS["input"])],
+                  foreground=[("disabled", COLORS["muted"])])
+        style.configure("Ghost.TButton", background=COLORS["card"], foreground=COLORS["muted"],
+                        bordercolor=COLORS["border"], borderwidth=1, focusthickness=1,
+                        focuscolor=COLORS["accent"], padding=(10, 8), font=(font_family, 9))
+        style.map("Ghost.TButton",
+                  background=[("pressed", COLORS["secondary"]), ("active", COLORS["secondary"])],
+                  foreground=[("active", COLORS["text"])])
+        style.configure("Danger.TButton", background="#301F2C", foreground=COLORS["danger"],
+                        bordercolor="#6E3944", borderwidth=1, focusthickness=1,
+                        focuscolor=COLORS["danger"], padding=(12, 10), font=button_font)
+        style.map("Danger.TButton", background=[("active", "#412633"), ("pressed", "#301F2C")])
 
-        # --- Center: Strategy Info ---
-        center_card = ttk.LabelFrame(top_frame, text="  📋 Стратегии Zapret  ", padding=10)
-        center_card.grid(row=0, column=1, sticky='nsew', padx=5, pady=5)
+        style.configure("Card.TCheckbutton", background=COLORS["card"], foreground=COLORS["text"],
+                        font=base_font, padding=(0, 1), indicatorcolor=COLORS["input"],
+                        indicatorrelief="flat")
+        style.map("Card.TCheckbutton",
+                  background=[("active", COLORS["card"])],
+                  foreground=[("disabled", COLORS["muted"])],
+                  indicatorcolor=[("selected", COLORS["accent"]), ("active", COLORS["secondary_hover"])])
+        style.configure("Card.TCombobox", fieldbackground=COLORS["input"], background=COLORS["secondary"],
+                        foreground=COLORS["text"], arrowcolor=COLORS["muted"], borderwidth=0,
+                        padding=8, font=(font_family, 9))
+        style.map("Card.TCombobox", fieldbackground=[("readonly", COLORS["input"])],
+                  foreground=[("readonly", COLORS["text"])], selectbackground=[("readonly", COLORS["input"])],
+                  selectforeground=[("readonly", COLORS["text"])])
+        self.root.option_add("*TCombobox*Listbox.background", COLORS["input"])
+        self.root.option_add("*TCombobox*Listbox.foreground", COLORS["text"])
+        self.root.option_add("*TCombobox*Listbox.selectBackground", COLORS["accent"])
+        self.root.option_add("*TCombobox*Listbox.selectForeground", "#FFFFFF")
 
-        # Treeview for strategies
-        strategy_tree = ttk.Treeview(center_card, columns=('category', 'description'), show='tree headings', height=10)
-        strategy_tree.heading('#0', text='Стратегия')
-        strategy_tree.heading('category', text='Категория')
-        strategy_tree.heading('description', text='Описание')
-        strategy_tree.column('#0', width=200)
-        strategy_tree.column('category', width=100)
-        strategy_tree.column('description', width=150)
-        strategy_tree.pack(fill='both', expand=True)
+        style.configure("Treeview", background=COLORS["input"], fieldbackground=COLORS["input"],
+                        foreground=COLORS["text"], borderwidth=0, rowheight=32,
+                        font=(font_family, 9))
+        style.layout("Treeview", [("Treeview.field", {"sticky": "nswe", "border": 0, "children": [
+            ("Treeview.padding", {"sticky": "nswe", "children": [
+                ("Treeview.treearea", {"sticky": "nswe"})
+            ]})
+        ]})])
+        style.map("Treeview", background=[("selected", COLORS["accent"])],
+                  foreground=[("selected", "#FFFFFF")])
+        style.configure("Treeview.Heading", background=COLORS["secondary"], foreground=COLORS["muted"],
+                        borderwidth=0, relief="flat", padding=(8, 8), font=(font_family, 9, "bold"))
+        style.map("Treeview.Heading", background=[("active", COLORS["secondary_hover"])])
+        style.configure("Horizontal.TProgressbar", troughcolor=COLORS["input"], background=COLORS["accent"],
+                        bordercolor=COLORS["input"], lightcolor=COLORS["accent"], darkcolor=COLORS["accent"])
+        style.configure("Card.TSeparator", background=COLORS["border"])
+        style.configure("Vertical.TScrollbar", background=COLORS["secondary"], troughcolor=COLORS["card"],
+                        bordercolor=COLORS["card"], arrowcolor=COLORS["muted"], borderwidth=0,
+                        relief="flat")
+        style.map("Vertical.TScrollbar", background=[("active", COLORS["secondary_hover"])])
 
-        categories = {}
-        for filename, cat, desc in STRATEGIES_INFO:
-            if cat not in categories:
-                categories[cat] = strategy_tree.insert('', 'end', text=cat, open=True)
-            strategy_tree.insert(categories[cat], 'end', text=filename, values=(cat, desc))
+        self.root.grid_columnconfigure(0, weight=1)
+        self.root.grid_rowconfigure(2, weight=3, minsize=370)
+        self.root.grid_rowconfigure(3, weight=1, minsize=150)
 
-        ttk.Separator(center_card, orient='horizontal').pack(fill='x', pady=5)
-        info_btn = ttk.Button(center_card, text="Просмотреть все bat-файлы", command=self._show_all_scripts)
-        info_btn.pack(fill='x', pady=2)
+        header = ttk.Frame(self.root, style="App.TFrame", padding=(24, 18, 24, 10))
+        header.grid(row=0, column=0, sticky="ew")
+        header.grid_columnconfigure(1, weight=1)
+        logo = tk.Label(header, text="Z", bg=COLORS["accent"], fg="#FFFFFF",
+                        font=(font_family, 18, "bold"), width=2, height=1)
+        logo.grid(row=0, column=0, rowspan=2, padx=(0, 14))
+        ttk.Label(header, text="ZapretManager", style="Title.TLabel").grid(row=0, column=1, sticky="w")
+        ttk.Label(header, text="Свободная сеть с понятными настройками", style="Subtitle.TLabel").grid(
+            row=1, column=1, sticky="w")
+        self.lbl_status = ttk.Label(header, text="Проверка состояния…", style="Status.TLabel")
+        self.lbl_status.grid(row=0, column=2, sticky="e", padx=(12, 18))
+        ttk.Label(header, text="LINUX  ·  v1.0", style="Subtitle.TLabel").grid(row=0, column=3, sticky="e")
 
-        # --- Right: Tools & Actions ---
-        right_card = ttk.LabelFrame(top_frame, text="  ⚡ Действия  ", padding=10)
-        right_card.grid(row=0, column=2, sticky='nsew', padx=(5, 0), pady=5)
+        hero = ttk.Frame(self.root, style="Card.TFrame", padding=18)
+        hero.grid(row=1, column=0, sticky="ew", padx=24)
+        hero.grid_columnconfigure(0, weight=1)
+        ttk.Label(hero, text="Обновите сетевые настройки в один клик", style="HeroTitle.TLabel").grid(
+            row=0, column=0, sticky="w")
+        ttk.Label(hero, text="Hosts, IPSet и состояние защищённого DNS — в одном понятном сценарии.",
+                  style="Muted.TLabel").grid(row=1, column=0, sticky="w", pady=(6, 0))
+        update_button = ttk.Button(hero, text="Обновить всё", command=self._update_everything,
+                                   style="Primary.TButton", width=20)
+        update_button.grid(row=0, column=1, rowspan=2, padx=(16, 8))
+        network_button = ttk.Button(hero, text="Проверить сеть", command=self._net_diagnostic,
+                                    style="Secondary.TButton", width=18)
+        network_button.grid(row=0, column=2, rowspan=2)
+        self.progressbar = ttk.Progressbar(hero, mode="indeterminate", style="Horizontal.TProgressbar")
+        self.progressbar.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(14, 0))
 
-        # Big action button area
-        auto_btn = ttk.Button(right_card, text="🔄 Обновить всё\nIPSet + Hosts + Настройки",
-                              command=self._update_everything, style='Green.TButton')
-        auto_btn.pack(fill='x', pady=(0, 8))
+        main = ttk.Frame(self.root, style="App.TFrame")
+        main.grid(row=2, column=0, sticky="nsew", padx=24, pady=12)
+        main.grid_columnconfigure(0, minsize=225)
+        main.grid_columnconfigure(1, weight=1, minsize=390)
+        main.grid_columnconfigure(2, minsize=275)
+        main.grid_rowconfigure(0, weight=1)
 
-        ttk.Separator(right_card, orient='horizontal').pack(fill='x', pady=5)
+        services_card = ttk.Frame(main, style="Card.TFrame", padding=16)
+        services_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        services_card.grid_propagate(False)
+        services_card.grid_columnconfigure(0, weight=1)
+        services_card.grid_rowconfigure(1, weight=1)
+        services_header = ttk.Frame(services_card, style="Card.TFrame")
+        services_header.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+        ttk.Label(services_header, text="Сервисы", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(services_header, text="Цели для сетевых проверок", style="Muted.TLabel").pack(
+            anchor="w", pady=(4, 0))
+        services_canvas = tk.Canvas(services_card, width=180, bg=COLORS["card"], highlightthickness=0, bd=0)
+        services_canvas.grid(row=1, column=0, sticky="nsew")
+        services_scroll = ttk.Scrollbar(services_card, orient="vertical", command=services_canvas.yview,
+                                        style="Vertical.TScrollbar")
+        services_scroll.grid(row=1, column=1, sticky="ns")
+        services_list = ttk.Frame(services_canvas, style="Card.TFrame")
+        services_window = services_canvas.create_window((0, 0), window=services_list, anchor="nw")
+        services_list.bind(
+            "<Configure>",
+            lambda _event: services_canvas.configure(scrollregion=services_canvas.bbox("all")),
+        )
+        services_canvas.bind(
+            "<Configure>", lambda event: services_canvas.itemconfigure(services_window, width=event.width))
+        services_canvas.configure(yscrollcommand=services_scroll.set)
+        self.service_vars = []
+        for index, (name, domain, icon) in enumerate(SERVICES):
+            var = tk.BooleanVar(value=True)
+            self.service_vars.append(var)
+            check = ttk.Checkbutton(services_list, text=name, variable=var, style="Card.TCheckbutton")
+            check.grid(row=index, column=0, sticky="w")
 
-        ttk.Label(right_card, text="HOSTS & DNS", font=('Segoe UI', 9, 'bold')).pack(anchor='w')
-        ttk.Button(right_card, text="Обновить hosts", command=self._update_hosts).pack(fill='x', pady=3)
-        ttk.Button(right_card, text="Настроить DoH", command=self._setup_doh).pack(fill='x', pady=3)
-        ttk.Button(right_card, text="Открыть /etc/hosts", command=self._open_hosts).pack(fill='x', pady=3)
+        selection = ttk.Frame(services_card, style="Card.TFrame")
+        selection.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        selection.grid_columnconfigure(0, weight=1)
+        selection.grid_columnconfigure(1, weight=1)
+        ttk.Button(selection, text="Все", command=self._select_all_services,
+                   style="Ghost.TButton").grid(row=0, column=0, sticky="ew", padx=(0, 4))
+        ttk.Button(selection, text="Сбросить", command=self._clear_services,
+                   style="Ghost.TButton").grid(row=0, column=1, sticky="ew", padx=(4, 0))
 
-        ttk.Separator(right_card, orient='horizontal').pack(fill='x', pady=5)
-        ttk.Label(right_card, text="SYSTEM", font=('Segoe UI', 9, 'bold')).pack(anchor='w')
-        ttk.Button(right_card, text="Проверить сеть", command=self._net_diagnostic).pack(fill='x', pady=3)
-        ttk.Button(right_card, text="Диагностика", command=self._run_diagnostic).pack(fill='x', pady=3)
+        strategies_card = ttk.Frame(main, style="Card.TFrame", padding=16)
+        strategies_card.grid(row=0, column=1, sticky="nsew", padx=(0, 10))
+        strategies_card.grid_columnconfigure(0, weight=1)
+        strategies_card.grid_rowconfigure(1, weight=1)
+        strategies_header = ttk.Frame(strategies_card, style="Card.TFrame")
+        strategies_header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        ttk.Label(strategies_header, text="Стратегии Zapret", style="Section.TLabel").pack(anchor="w")
+        ttk.Label(strategies_header, text="Справочник доступных конфигураций", style="Muted.TLabel").pack(
+            anchor="w", pady=(4, 0))
 
-        ttk.Separator(right_card, orient='horizontal').pack(fill='x', pady=5)
-        ttk.Label(right_card, text="AUTO-START", font=('Segoe UI', 9, 'bold')).pack(anchor='w')
+        tree_frame = ttk.Frame(strategies_card, style="Card.TFrame")
+        tree_frame.grid(row=1, column=0, sticky="nsew")
+        tree_frame.grid_columnconfigure(0, weight=1)
+        tree_frame.grid_rowconfigure(0, weight=1)
+        self.strategy_tree = ttk.Treeview(tree_frame, columns=("name", "category"), show="headings",
+                                          selectmode="browse")
+        self.strategy_tree.heading("name", text="Стратегия")
+        self.strategy_tree.heading("category", text="Категория")
+        self.strategy_tree.column("name", width=230, minwidth=150, anchor="w")
+        self.strategy_tree.column("category", width=120, minwidth=90, anchor="w")
+        self.strategy_tree.grid(row=0, column=0, sticky="nsew")
+        tree_scroll = ttk.Scrollbar(tree_frame, orient="vertical", command=self.strategy_tree.yview)
+        tree_scroll.grid(row=0, column=1, sticky="ns")
+        self.strategy_tree.configure(yscrollcommand=tree_scroll.set)
+        for index, (filename, category, description) in enumerate(STRATEGIES_INFO):
+            self.strategy_tree.insert("", "end", iid=f"strategy-{index}", values=(filename, category))
+        self.strategy_tree.bind("<<TreeviewSelect>>", self._on_strategy_select)
+        self.strategy_description = ttk.Label(strategies_card,
+                                              text="Выберите стратегию, чтобы увидеть описание.",
+                                              style="Muted.TLabel", wraplength=390, justify="left")
+        self.strategy_description.grid(row=2, column=0, sticky="ew", pady=(12, 10))
+        self.strategy_description.bind(
+            "<Configure>", lambda event: self.strategy_description.configure(wraplength=max(180, event.width)))
+        ttk.Button(strategies_card, text="Открыть папку Zapret", command=self._show_all_scripts,
+                   style="Ghost.TButton").grid(row=3, column=0, sticky="ew")
 
+        actions_card = ttk.Frame(main, style="Card.TFrame", padding=16)
+        actions_card.grid(row=0, column=2, sticky="nsew")
+        actions_card.grid_columnconfigure(0, weight=1)
+        ttk.Label(actions_card, text="Сеть и система", style="Section.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Label(actions_card, text="DNS-OVER-HTTPS", style="Muted.TLabel").grid(
+            row=1, column=0, sticky="w", pady=(12, 4))
+        self.doh_var = tk.StringVar(value=next(iter(DOH_PROVIDERS)))
+        doh_combo = ttk.Combobox(actions_card, textvariable=self.doh_var, state="readonly",
+                                 values=list(DOH_PROVIDERS.keys()), style="Card.TCombobox")
+        doh_combo.grid(row=2, column=0, sticky="ew")
+        ttk.Button(actions_card, text="Настроить DoH", command=self._setup_doh,
+                   style="Secondary.TButton").grid(row=3, column=0, sticky="ew", pady=(6, 2))
+        ttk.Separator(actions_card, orient="horizontal", style="Card.TSeparator").grid(
+            row=4, column=0, sticky="ew", pady=6)
+        hosts_actions = ttk.Frame(actions_card, style="Card.TFrame")
+        hosts_actions.grid(row=5, column=0, sticky="ew", pady=3)
+        hosts_actions.grid_columnconfigure(0, weight=1)
+        hosts_actions.grid_columnconfigure(1, weight=1)
+        ttk.Button(hosts_actions, text="Обновить hosts", command=self._update_hosts,
+                   style="Ghost.TButton").grid(row=0, column=0, sticky="ew", padx=(0, 3))
+        ttk.Button(hosts_actions, text="Открыть hosts", command=self._open_hosts,
+                   style="Ghost.TButton").grid(row=0, column=1, sticky="ew", padx=(3, 0))
+        ttk.Button(actions_card, text="Полная диагностика", command=self._run_diagnostic,
+                   style="Secondary.TButton").grid(row=6, column=0, sticky="ew", pady=(3, 4))
         self.auto_start_var = tk.BooleanVar()
-        ttk.Checkbutton(right_card, text="Автозапуск при старте",
-                        variable=self.auto_start_var, command=self._toggle_autostart).pack(anchor='w', pady=5)
-        ttk.Button(right_card, text="Установить службу", command=self._install_service).pack(fill='x', pady=3)
-        ttk.Button(right_card, text="Удалить службу", command=self._remove_service, style='Red.TButton').pack(fill='x', pady=3)
+        ttk.Checkbutton(actions_card, text="Автозапуск при старте", variable=self.auto_start_var,
+                        command=self._toggle_autostart, style="Card.TCheckbutton").grid(
+                            row=7, column=0, sticky="w")
+        service_actions = ttk.Frame(actions_card, style="Card.TFrame")
+        service_actions.grid(row=8, column=0, sticky="ew", pady=(3, 0))
+        service_actions.grid_columnconfigure(0, weight=1)
+        service_actions.grid_columnconfigure(1, weight=1)
+        ttk.Button(service_actions, text="Установить", command=self._install_service,
+                   style="Secondary.TButton").grid(row=0, column=0, sticky="ew", padx=(0, 3))
+        ttk.Button(service_actions, text="Удалить", command=self._remove_service,
+                   style="Danger.TButton").grid(row=0, column=1, sticky="ew", padx=(3, 0))
 
-        # --- Bottom: Output Log ---
-        bottom_pane = ttk.Frame(main_pane)
-        main_pane.add(bottom_pane, weight=1)
+        log_card = ttk.Frame(self.root, style="Card.TFrame", padding=(16, 10, 16, 14))
+        log_card.grid(row=3, column=0, sticky="nsew", padx=24, pady=(0, 24))
+        log_card.grid_columnconfigure(0, weight=1)
+        log_card.grid_rowconfigure(1, weight=1)
+        ttk.Label(log_card, text="Журнал событий", style="Section.TLabel").grid(row=0, column=0, sticky="w")
+        ttk.Button(log_card, text="Очистить", command=self._output_clear,
+                   style="Ghost.TButton", width=12).grid(row=0, column=1, sticky="e")
+        output_frame = ttk.Frame(log_card, style="Card.TFrame")
+        output_frame.grid(row=1, column=0, columnspan=2, sticky="nsew", pady=(8, 0))
+        output_frame.grid_columnconfigure(0, weight=1)
+        output_frame.grid_rowconfigure(0, weight=1)
+        self.output = tk.Text(
+            output_frame, font=(mono_family, 9), bg=COLORS["input"], fg=COLORS["muted"],
+            insertbackground=COLORS["text"], selectbackground=COLORS["accent"],
+            selectforeground="#FFFFFF", wrap="word", state="disabled", relief="flat",
+            highlightthickness=0, bd=0, padx=12, pady=10, height=6)
+        self.output.grid(row=0, column=0, sticky="nsew")
+        output_scroll = ttk.Scrollbar(output_frame, orient="vertical", command=self.output.yview,
+                                      style="Vertical.TScrollbar")
+        output_scroll.grid(row=0, column=1, sticky="ns")
+        self.output.configure(yscrollcommand=output_scroll.set)
+        self._append_log("ZapretManager готов к работе. Выберите сервисы и нужное действие.\n")
 
-        # Progress bar
-        self.progressbar = ttk.Progressbar(bottom_pane, mode='indeterminate')
-
-        # Scrolled text output
-        txt_frame = ttk.Frame(bottom_pane)
-        txt_frame.pack(fill='both', expand=True, padx=5, pady=5)
-
-        self.output = scrolledtext.ScrolledText(txt_frame, font=('Consolas', 9),
-                                                 bg='#1e1e2e', fg='#a6e3a1',
-                                                 wrap='word', state='disabled',
-                                                 highlightthickness=0)
-        self.output.pack(fill='both', expand=True, side='left')
-
-        btn_clear = ttk.Button(txt_frame, text="Очистить", command=lambda: self._output_clear())
-        btn_clear.pack(side='right', fill='y', padx=3, pady=5)
-
-        # Style tweaks for treeview
-        s = style
-        s.configure('Treeview', rowheight=22, font=('Segoe UI', 9))
-        s.configure('Treeview.Heading', font=('Segoe UI', 9, 'bold'))
+    def _on_strategy_select(self, _event=None):
+        selection = self.strategy_tree.selection()
+        if not selection:
+            return
+        index = self.strategy_tree.index(selection[0])
+        self.strategy_description.config(text=STRATEGIES_INFO[index][2])
 
     # --------------------------------------------------------
     # EVENT HANDLERS
@@ -244,7 +394,7 @@ class ZapretManagerApp:
             var.set(False)
 
     def _update_everything(self):
-        self._append_log("\n🔄 ОБНОВЛЕНИЕ ВСЕГО...\n")
+        self._append_log("\nОбновление hosts, IPSet и настроек DNS…\n")
         self._start_progress()
 
         def worker():

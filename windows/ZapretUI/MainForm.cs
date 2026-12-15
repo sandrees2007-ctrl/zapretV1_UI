@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace ZapretUI;
@@ -6,7 +7,6 @@ namespace ZapretUI;
 public partial class MainForm : Form
 {
     private string _zapretDir = "";
-    private Process? _testProcess;
     private CancellationTokenSource? _cts;
     private Dictionary<string, bool> _strategyResults = new();
 
@@ -40,7 +40,7 @@ public partial class MainForm : Form
         {
             _zapretDir = FindZapretDir();
         }
-        if (_zapretDir.IsNullOrEmpty()) return;
+        if (string.IsNullOrEmpty(_zapretDir)) return;
 
         _strategies.Clear();
         var batFiles = Directory.GetFiles(_zapretDir, "*.bat")
@@ -61,22 +61,17 @@ public partial class MainForm : Form
 
     private string CleanStrategyName(string name)
     {
-        return name
-            .Replace("general (", "")
-            .Replace(")", "")
-            .Replace("(ALT", "\nALT")
-            .Replace("(FAKE TLS", "\nFAKE TLS")
-            .Replace("(SIMPLE FAKE", "\nSIMPLE FAKE")
-            .Replace("(EXP)", "\nEXPERIMENTAL");
+        if (name.Equals("general", StringComparison.OrdinalIgnoreCase)) return "General";
+        return name.Replace("general (", "", StringComparison.OrdinalIgnoreCase).TrimEnd(')');
     }
 
     private string GetCategory(string name)
     {
         var lower = name.ToLowerInvariant();
         if (lower.Contains("fake tls auto")) return "FAKE TLS AUTO";
+        if (lower.Contains("simple fake")) return "SIMPLE FAKE";
         if (lower.Contains("fake")) return "FAKE";
         if (lower.Contains("alt")) return "ALT";
-        if (lower.Contains("simple fake")) return "SIMPLE FAKE";
         if (lower.Contains("exp")) return "EXPERIMENTAL";
         return "STANDARD";
     }
@@ -126,6 +121,7 @@ public partial class MainForm : Form
     private async Task RunFullTest()
     {
         btnAutoSelect.Enabled = false;
+        btnAutoSelect.Visible = false;
         btnCancelTest.Visible = true;
         btnCancelTest.Enabled = true;
         progressBar1.Value = 0;
@@ -160,6 +156,8 @@ public partial class MainForm : Form
 
         ShowBestStrategy();
         btnAutoSelect.Enabled = true;
+        btnAutoSelect.Visible = true;
+        btnCancelTest.Visible = false;
         btnCancelTest.Enabled = false;
         progressBar1.Value = 100;
         AppendLog("\n\u2500\u2500 \u0422\u0415\u0421\u0422 \u0417\u0410\u0412\u0415\u0420\u0428\u0415\u041d \u2500\u2500\n");
@@ -208,7 +206,7 @@ if (`$ok -gt 0) exit 0 else exit 1";
         catch (OperationCanceledException) { return false; }
         catch (Exception ex)
         {
-            AppendLog($"  \u2192 Error: {ex.Message}\n");
+            AppendLog($"  → Ошибка: {ex.Message}\n");
             return false;
         }
     }
@@ -224,8 +222,8 @@ if (`$ok -gt 0) exit 0 else exit 1";
             var firstLine = item.Text.Split('\n').First().Trim();
             if (_strategyResults.TryGetValue(firstLine, out var result))
             {
-                item.SubItems[2].Text = result ? "\u2713" : "\u2717";
-                if (result) item.ForeColor = Color.Green;
+                item.SubItems[2].Text = result ? "Работает" : "Ошибка";
+                item.ForeColor = result ? UiTheme.Success : UiTheme.Muted;
             }
         }
 
@@ -245,19 +243,20 @@ if (`$ok -gt 0) exit 0 else exit 1";
     {
         if (lvStrategies.SelectedItems.Count == 0)
         {
-            MessageBox.Show("Choose a strategy.", "Attention", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show("Выберите стратегию в списке.", "Стратегия не выбрана",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var filename = lvStrategies.SelectedItems[0].Tag as string;
-        if (filename.IsNullOrEmpty()) return;
+        if (string.IsNullOrEmpty(filename)) return;
 
-        AppendLog($"\nLaunching: {filename}...\n");
+        AppendLog($"\nЗапуск: {filename}…\n");
 
         var path = Path.Combine(_zapretDir, filename);
         if (!File.Exists(path))
         {
-            AppendLog($"Not found: {path}\n");
+            AppendLog($"Файл не найден: {path}\n");
             return;
         }
 
@@ -271,11 +270,11 @@ if (`$ok -gt 0) exit 0 else exit 1";
                 Verb = "runas"
             };
             Process.Start(psi);
-            AppendLog($"OK: launched {filename}\n");
+            AppendLog($"Готово: запущена конфигурация {filename}\n");
         }
         catch (Exception ex)
         {
-            AppendLog($"Error: {ex.Message}\n");
+            AppendLog($"Ошибка запуска: {ex.Message}\n");
         }
     }
 
@@ -283,18 +282,18 @@ if (`$ok -gt 0) exit 0 else exit 1";
     {
         if (lvStrategies.SelectedItems.Count == 0)
         {
-            MessageBox.Show("Select a strategy for autostart.", "Attention",
+            MessageBox.Show("Выберите стратегию, которую нужно запускать автоматически.", "Стратегия не выбрана",
                 MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
 
         var filename = lvStrategies.SelectedItems[0].Tag as string;
-        if (filename.IsNullOrEmpty()) return;
+        if (string.IsNullOrEmpty(filename)) return;
 
-        if (MessageBox.Show($"Install strategy '{filename}' as autostart service?\nThis creates Windows service 'zapret'.",
-            "Install Service", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (MessageBox.Show($"Установить стратегию «{filename}» как службу автозапуска?\nБудет создана служба Windows «zapret».",
+            "Установка службы", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
-        AppendLog($"\nInstalling service: {filename}...\n");
+        AppendLog($"\nУстановка службы: {filename}…\n");
 
         try
         {
@@ -318,7 +317,7 @@ if (`$ok -gt 0) exit 0 else exit 1";
                 {
                     while (trimmed.EndsWith("^")) trimmed = trimmed.TrimEnd('^');
                     trimmed = trimmed.Replace("%%BIN%%", ".").Replace("%%LISTS%%", "..\\lists\\");
-                    if (!trimmed.IsNullOrEmpty()) args.Append(trimmed + " ");
+                    if (!string.IsNullOrEmpty(trimmed)) args.Append(trimmed + " ");
                     if (!line.Contains("^")) break;
                 }
             }
@@ -337,21 +336,21 @@ if (`$ok -gt 0) exit 0 else exit 1";
             Directory.CreateDirectory(utilsDir);
             File.WriteAllText(Path.Combine(utilsDir, "check_updates.enabled"), "ENABLED");
 
-            AppendLog("\n\u2714 Service 'zapret' installed!\nAutostart enabled.\n");
+            AppendLog("\nСлужба «zapret» установлена. Автозапуск включён.\n");
             RefreshStatus();
         }
         catch (Exception ex)
         {
-            AppendLog($"\n\u2718 Install error: {ex.Message}\n");
+            AppendLog($"\nОшибка установки: {ex.Message}\n");
         }
     }
 
     private void BtnRemoveService_Click(object? sender, EventArgs e)
     {
-        if (MessageBox.Show("Delete zapret service and stop all processes?", "Remove Service",
+        if (MessageBox.Show("Остановить Zapret и удалить службу вместе с процессами обхода?", "Удаление службы",
             MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
 
-        AppendLog("\nRemoving service...\n");
+        AppendLog("\nУдаление службы…\n");
 
         try
         {
@@ -367,62 +366,69 @@ if (`$ok -gt 0) exit 0 else exit 1";
             var cf = Path.Combine(_zapretDir, "utils", "check_updates.enabled");
             if (File.Exists(cf)) File.Delete(cf);
 
-            AppendLog("\u2714 Service deleted. Bypass stopped.\n");
+            AppendLog("Служба удалена. Обход остановлен.\n");
             RefreshStatus();
         }
         catch (Exception ex)
         {
-            AppendLog($"\n\u2718 Error: {ex.Message}\n");
+            AppendLog($"\nОшибка удаления: {ex.Message}\n");
         }
     }
 
     private async void BtnDiagnostics_Click(object? sender, EventArgs e)
     {
-        AppendLog("\n=== DIAGNOSTICS ===\n\n");
+        AppendLog("\nДиагностика системы\n\n");
 
         var hasCyrillic = Regex.IsMatch(_zapretDir, @"[\u0410-\u044F]");
-        if (hasCyrillic) AppendLog("[?] Cyrillic in path: " + _zapretDir + "\n");
+        if (hasCyrillic) AppendLog("[!] В пути есть кириллица: " + _zapretDir + "\n");
 
         var binExists = Directory.Exists(Path.Combine(_zapretDir, "bin"));
-        AppendResult(binExists, "bin/ folder", binExists);
+        AppendResult(binExists, "Папка bin", binExists);
 
         if (binExists)
-            AppendResult(File.Exists(Path.Combine(_zapretDir, "bin", "WinDivert64.sys")),
-                         "WinDivert64.sys", true);
+        {
+            var driverExists = File.Exists(Path.Combine(_zapretDir, "bin", "WinDivert64.sys"));
+            AppendResult(driverExists, "Драйвер WinDivert64.sys", driverExists);
+        }
 
         var bfe = await GetSvcStatus("BFE");
         AppendResult(bfe == "RUNNING", "Base Filtering Engine", bfe == "RUNNING");
 
-        if (await GetProxyEnabled())
-            AppendLog("[?] System proxy active.\n");
+        if (await GetProxyEnabled()) AppendLog("[!] Системный прокси включён.\n");
 
         var adguard = Process.GetProcessesByName("Adguard").Any();
-        AppendResult(!adguard, "AdGuard clear", !adguard);
+        AppendResult(!adguard, "AdGuard не обнаружен", !adguard);
 
         var conflicts = new[] { "GoodbyeDPI", "discordfix_zapret", "winws1", "winws2" };
         var cList = new List<string>();
-        foreach (var s in conflicts)
-            if ((await GetSvcStatus(s)) != "") cList.Add(s);
+        foreach (var service in conflicts)
+            if (await GetSvcStatus(service) != "") cList.Add(service);
 
         if (cList.Any())
         {
-            AppendLog($"[X] Conflicts: {string.Join(", ", cList)}\n");
-            if (MessageBox.Show($"Remove conflicts: {string.Join(", ", cList)}?", "Conflicts",
+            AppendLog($"[!] Конфликты: {string.Join(", ", cList)}\n");
+            if (MessageBox.Show($"Удалить конфликтующие службы: {string.Join(", ", cList)}?", "Конфликты служб",
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
             {
-                foreach (var c in cList) { ExecSilent("sc", $"stop {c}"); ExecSilent("sc", $"delete {c}"); }
-                AppendLog("\u2714 Conflicts removed.\n");
+                foreach (var conflict in cList)
+                {
+                    ExecSilent("sc", $"stop {conflict}");
+                    ExecSilent("sc", $"delete {conflict}");
+                }
+                AppendLog("Конфликтующие службы удалены.\n");
             }
         }
         else
-            AppendResult(true, "No conflicts", true);
+        {
+            AppendResult(true, "Конфликты не обнаружены", true);
+        }
 
-        AppendLog("\n=== DONE ===\n");
+        AppendLog("\nДиагностика завершена.\n");
     }
 
     private async void BtnUpdateHosts_Click(object? sender, EventArgs e)
     {
-        AppendLog("\nUpdating hosts...\n");
+        AppendLog("\nОбновление hosts…\n");
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
@@ -430,31 +436,31 @@ if (`$ok -gt 0) exit 0 else exit 1";
                 "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/main/.service/hosts");
             var tmp = Path.Combine(Path.GetTempPath(), "zapret_hosts.txt");
             File.WriteAllText(tmp, content);
-            System.Diagnostics.Process.Start("notepad.exe", tmp);
+            Process.Start("notepad.exe", tmp);
             var hp = Path.Combine(Environment.SystemDirectory, "drivers", "etc", "hosts");
-            System.Diagnostics.Process.Start("explorer.exe", $"/select,\"{hp}\"");
-            AppendLog("\u2714 Downloaded. Open notepad as admin and paste into hosts.\n");
+            Process.Start("explorer.exe", $"/select,\"{hp}\"");
+            AppendLog("Файл скачан. Откройте Блокнот от имени администратора и перенесите содержимое в hosts.\n");
         }
         catch (Exception ex)
         {
-            AppendLog($"\u2718 Error: {ex.Message}\n");
+            AppendLog($"Ошибка обновления hosts: {ex.Message}\n");
         }
     }
 
     private async void BtnUpdateIpset_Click(object? sender, EventArgs e)
     {
-        AppendLog("\nUpdating ipset-all.txt...\n");
+        AppendLog("\nОбновление ipset-all.txt…\n");
         try
         {
             using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
             var content = await client.GetStringAsync(
                 "https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/ipset-service.txt");
             File.WriteAllText(Path.Combine(_zapretDir, "lists", "ipset-all.txt"), content);
-            AppendLog("\u2714 ipset updated!\n");
+            AppendLog("Список IPSet обновлён.\n");
         }
         catch (Exception ex)
         {
-            AppendLog($"\u2718 Error: {ex.Message}\n");
+            AppendLog($"Ошибка обновления IPSet: {ex.Message}\n");
         }
     }
 
@@ -465,7 +471,7 @@ if (`$ok -gt 0) exit 0 else exit 1";
         {
             var taskName = "ZapretManager_AutoStart";
             var sel = lvStrategies.SelectedItems.Cast<ListViewItem>()
-                .FirstOrDefault(i => i.Checked)?.Tag as string;
+                .FirstOrDefault()?.Tag as string;
             var strat = sel ?? _strategies.FirstOrDefault().Filename;
 
             if (enabled)
@@ -479,24 +485,18 @@ if (`$ok -gt 0) exit 0 else exit 1";
                 File.WriteAllText(tp, xml);
                 ExecSilent("schtasks", $"/Create /TN \"{taskName}\" /XML \"{tp}\" /F");
                 File.Delete(tp);
-                AppendLog("\u2714 Autostart ENABLED\n");
+                AppendLog("Автозапуск включён.\n");
             }
             else
             {
                 ExecSilent("schtasks", $"/Delete /TN \"{taskName}\" /F");
-                AppendLog("\u2714 Autostart DISABLED\n");
+                AppendLog("Автозапуск выключен.\n");
             }
         }
         catch (Exception ex)
         {
-            AppendLog($"[\u26a0] Autostart error: {ex.Message}\n");
+            AppendLog($"Ошибка автозапуска: {ex.Message}\n");
         }
-    }
-
-    private void LvStrategies_MouseClick(object? sender, MouseEventArgs e)
-    {
-        var hit = lvStrategies.HitTest(e.Location);
-        if (hit.Item != null) hit.Item.Checked = !hit.Item.Checked;
     }
 
     private void BtnCancelTest_Click(object? sender, EventArgs e)
@@ -584,19 +584,32 @@ if (`$ok -gt 0) exit 0 else exit 1";
         } catch { }
     }
 
-    private static void AppendResult(bool ok, string msg, bool pass)
+    private void AppendResult(bool ok, string msg, bool pass)
     {
-        // Not available here since this is shared helper — skip
+        AppendLog($"  [{(pass ? "OK" : "!")}] {msg}\n");
     }
 
     private void RefreshStatus()
     {
-        lblServiceStatus.Text = "Checking...";
+        lblServiceStatus.Text = "Проверка состояния…";
+        lblServiceStatus.ForeColor = UiTheme.Muted;
         lblServiceStatus.Refresh();
 
         var status = GetSvcStatus("zapret").Result;
-        if (status == "RUNNING") { lblServiceStatus.Text = "\u25cf zapret — RUNNING"; lblServiceStatus.ForeColor = Color.Green; }
-        else if (status == "STOP_PENDING") { lblServiceStatus.Text = "\u25cf zapret — STOPPING"; lblServiceStatus.ForeColor = Color.Yellow; }
-        else { lblServiceStatus.Text = "\u25cf zapret — NOT ACTIVE"; lblServiceStatus.ForeColor = Color.Gray; }
+        if (status == "RUNNING")
+        {
+            lblServiceStatus.Text = "●  Zapret работает";
+            lblServiceStatus.ForeColor = UiTheme.Success;
+        }
+        else if (status == "STOP_PENDING")
+        {
+            lblServiceStatus.Text = "●  Zapret останавливается";
+            lblServiceStatus.ForeColor = UiTheme.Danger;
+        }
+        else
+        {
+            lblServiceStatus.Text = "●  Служба не активна";
+            lblServiceStatus.ForeColor = UiTheme.Muted;
+        }
     }
 }

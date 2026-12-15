@@ -4,7 +4,7 @@
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>disable</Nullable>
+    <Nullable>annotations</Nullable>
     <ApplicationIcon />
     <StartupObject>ZapretUI.Program</StartupObject>
     <AssemblyName>ZapretManager</AssemblyName>

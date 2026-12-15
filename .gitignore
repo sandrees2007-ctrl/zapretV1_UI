@@ -1,2 +1,45 @@
-bin/*
-!bin/.gitkeep
+# Local source mirrors and verification tools
+/src_original/
+/.tools/
+
+# Build outputs
+windows/release/
+**/bin/
+**/obj/
+/out/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Downloaded packages and archives
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tar.zst
+
+# Runtime binaries and debug symbols
+*.exe
+*.dll
+*.sys
+*.bin
+*.pdb
+*.msi
