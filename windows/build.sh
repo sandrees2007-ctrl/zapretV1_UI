@@ -33,8 +33,8 @@ from pathlib import Path
 source = Path(sys.argv[1])
 destination = Path(sys.argv[2])
 for path in source.glob('*.bat'):
-    if path.name != 'service.bat':
-        shutil.copy2(path, destination / path.name)
+    # service.bat is required by the strategy bats (status, game filter, youtube WS, user lists)
+    shutil.copy2(path, destination / path.name)
 PY
 
 echo "[2/4] Проверка .NET SDK..."

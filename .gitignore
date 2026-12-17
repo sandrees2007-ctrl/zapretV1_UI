@@ -38,8 +38,15 @@ __pycache__/
 
 # Runtime binaries and debug symbols
 *.exe
+!Zapret V1 UI.exe
 *.dll
 *.sys
 *.bin
 *.pdb
 *.msi
+
+# Runtime state of Zapret (created on first launch)
+windows/zapret_files/utils/game_filter.enabled
+windows/zapret_files/utils/youtube_ws.enabled
+windows/zapret_files/lists/*-user.txt
+windows/zapret_files/lists/*.backup
