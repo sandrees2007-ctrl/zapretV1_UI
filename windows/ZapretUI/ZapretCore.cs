@@ -682,15 +682,17 @@ internal static class ZapretCore
                 }
                 if (capture != 1) continue;
 
+                line = line.Trim();
+                if (line.Length == 0) continue;
                 if (line.EndsWith("^"))
                 {
-                    line = line[..^1];
+                    line = line[..^1].Trim();
                 }
                 else
                 {
                     capture = 2;
                 }
-                line = line.Trim();
+                if (line.Length == 0) continue;
                 line = line.Replace("%BIN%", ".\\")
                     .Replace("%LISTS%", "..\\lists\\")
                     .Replace("%LUA%", "..\\lua\\")

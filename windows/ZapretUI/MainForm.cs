@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 using System.Security;
 using System.Text;
@@ -14,6 +15,9 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     internal static extern IntPtr SendMessage(IntPtr hWnd, int msg, int wParam, int lParam);
+
+    [DllImport("user32.dll")]
+    internal static extern bool DestroyIcon(IntPtr hIcon);
 }
 
 public partial class MainForm : Form
@@ -52,6 +56,10 @@ public partial class MainForm : Form
     private bool _watchdogBusy;
     private System.Windows.Forms.Timer? _timer;
     private int _tickCounter;
+    private NotifyIcon? _trayIcon;
+    private ContextMenuStrip? _trayMenu;
+    private bool _exiting;
+    private bool _trayHintShown;
 
     public MainForm()
     {
@@ -84,6 +92,8 @@ public partial class MainForm : Form
         _timer.Tick += async (s, e) => await TimerTickAsync();
         _timer.Start();
 
+        InitializeTray();
+
         Shown += async (s, e) =>
         {
             AppendLog($"Zapret V1 UI v{AppVersion} запущен.", "accent");
@@ -95,6 +105,143 @@ public partial class MainForm : Form
             await RefreshStateAsync();
             await RunDiagnosticsAsync(false);
         };
+    }
+
+    // ===================== SYSTEM TRAY =====================
+    private static Icon CreateTrayIcon()
+    {
+        using var bmp = new Bitmap(32, 32);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Color.Transparent);
+            using var bg = new SolidBrush(UiTheme.Accent);
+            using var path = UiTheme.RoundedRect(new RectangleF(1, 1, 30, 30), 8f);
+            g.FillPath(bg, path);
+            using var border = new Pen(UiTheme.AccentHi, 1.4f);
+            g.DrawPath(border, path);
+            using var font = new Font(UiTheme.UiFont, 17f, FontStyle.Bold, GraphicsUnit.Pixel);
+            using var fmt = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            };
+            g.DrawString("Z", font, Brushes.White, new RectangleF(0, 0, 32, 32), fmt);
+        }
+        var hIcon = bmp.GetHicon();
+        try
+        {
+            using var tmp = Icon.FromHandle(hIcon);
+            return (Icon)tmp.Clone();
+        }
+        finally
+        {
+            NativeMethods.DestroyIcon(hIcon);
+        }
+    }
+
+    private void InitializeTray()
+    {
+        _trayMenu = new ContextMenuStrip();
+        var openItem = new ToolStripMenuItem("Открыть Zapret V1 UI")
+        {
+            Font = new Font(UiTheme.UiFont, 9.5f, FontStyle.Bold)
+        };
+        openItem.Click += (s, e) => RestoreFromTray();
+        var exitItem = new ToolStripMenuItem("Выход")
+        {
+            Font = new Font(UiTheme.UiFont, 9.5f)
+        };
+        exitItem.Click += (s, e) => ExitApplication();
+        _trayMenu.Items.Add(openItem);
+        _trayMenu.Items.Add(new ToolStripSeparator());
+        _trayMenu.Items.Add(exitItem);
+
+        _trayIcon = new NotifyIcon
+        {
+            Icon = CreateTrayIcon(),
+            Text = "Zapret V1 UI",
+            ContextMenuStrip = _trayMenu,
+            Visible = true
+        };
+        _trayIcon.MouseClick += (s, e) =>
+        {
+            if (e.Button == MouseButtons.Left) RestoreFromTray();
+        };
+        _trayIcon.DoubleClick += (s, e) => RestoreFromTray();
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (!_exiting && e.CloseReason != CloseReason.WindowsShutDown &&
+            e.CloseReason != CloseReason.TaskManagerClosing && e.CloseReason != CloseReason.ApplicationExitCall)
+        {
+            e.Cancel = true;
+            HideToTray();
+            return;
+        }
+        base.OnFormClosing(e);
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        try
+        {
+            if (_trayIcon != null)
+            {
+                _trayIcon.Visible = false;
+                _trayIcon.Dispose();
+                _trayIcon = null;
+            }
+            _trayMenu?.Dispose();
+            _trayMenu = null;
+        }
+        catch { }
+        base.OnFormClosed(e);
+    }
+
+    private void HideToTray()
+    {
+        Hide();
+        ShowInTaskbar = false;
+        if (_trayIcon != null)
+        {
+            _trayIcon.Visible = true;
+            if (!_trayHintShown)
+            {
+                _trayHintShown = true;
+                try
+                {
+                    _trayIcon.ShowBalloonTip(3500, "Zapret V1 UI",
+                        "Приложение свёрнуто в трей и продолжает работать. Нажмите на значок или пункт «Открыть Zapret V1 UI», чтобы развернуть окно.",
+                        ToolTipIcon.Info);
+                }
+                catch { }
+            }
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        if (_exiting) return;
+        ShowInTaskbar = true;
+        if (!Visible) Show();
+        if (WindowState == FormWindowState.Minimized)
+            WindowState = FormWindowState.Normal;
+        Activate();
+        BringToFront();
+        UpdateWindowRegion();
+    }
+
+    private void ExitApplication()
+    {
+        _exiting = true;
+        try
+        {
+            if (_trayIcon != null) _trayIcon.Visible = false;
+        }
+        catch { }
+        Close();
     }
 
     // ===================== INITIALIZATION =====================
