@@ -2,7 +2,14 @@
 
 Современный графический интерфейс для управления Zapret на Windows и Linux. Обе версии используют единую тёмную дизайн-систему, адаптивную компоновку и не требуют сторонних UI-библиотек.
 
-**Быстрый запуск (Windows):** `Zapret V1 UI.exe` в корне репозитория (запускать от имени администратора).
+## Скачать готовую сборку
+
+Портативный архив для Windows 10/11 x64 (self-contained, .NET устанавливать не нужно; запуск от имени администратора):
+
+- [Zapret V1 UI v1.0.0 — Releases](https://github.com/sandrees2007-ctrl/zapretV1_UI/releases/tag/v1.0.0)
+- [Скачать Zapret-V1-UI-portable.zip](https://github.com/sandrees2007-ctrl/zapretV1_UI/releases/download/v1.0.0/Zapret-V1-UI-portable.zip) (~67 МБ)
+
+**Быстрый запуск из исходников (Windows):** `Zapret V1 UI.exe` в корне репозитория (нужен .NET 8 Desktop Runtime, запускать от имени администратора).
 
 ## Возможности
 
