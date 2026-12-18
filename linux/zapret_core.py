@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 APP_NAME = "Zapret V1 UI"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 
 DISCORD_ACTIVE_FILE = "ACTIVE_DISCORD_UDP.bin"
 GAME_ACTIVE_FILE = "ACTIVE_GAME_UDP.bin"

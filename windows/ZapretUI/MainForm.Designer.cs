@@ -236,7 +236,7 @@ partial class MainForm
 
         _versionPill = new PillBadge
         {
-            Text = "v1.0.0",
+            Text = "v1.0.1",
             FontSize = 7.4f,
             Height = 20,
             Width = 46,
@@ -1199,7 +1199,7 @@ partial class MainForm
         about.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         about.RowStyles.Add(new RowStyle(SizeType.Absolute, 22));
         about.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        var aboutTitle = MakeLabel("Zapret V1 UI  ·  v1.0.0", 10f, UiTheme.Text, true);
+        var aboutTitle = MakeLabel("Zapret V1 UI  ·  v1.0.1", 10f, UiTheme.Text, true);
         aboutTitle.Dock = DockStyle.Fill;
         _aboutLine = MakeLabel("", 8.2f, UiTheme.Muted, false, ContentAlignment.TopLeft, true);
         _aboutLine.Dock = DockStyle.Fill;

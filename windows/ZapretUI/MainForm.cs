@@ -22,7 +22,7 @@ internal static class NativeMethods
 
 public partial class MainForm : Form
 {
-    private const string AppVersion = "1.0.0";
+    private const string AppVersion = "1.0.1";
 
     private string _zapretDir = "";
     private readonly List<StrategyInfo> _strategies = new();
